@@ -1,0 +1,168 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Poll App{% endblock %}
+
+{% block content %}
+<style>
+    .polls-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+    }
+
+    .polls-header h2 {
+        color: #333;
+        font-size: 2em;
+    }
+
+    .poll-card {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 20px;
+        transition: all 0.3s;
+        border: 2px solid transparent;
+    }
+
+    .poll-card:hover {
+        border-color: #667eea;
+        transform: translateY(-3px);
+        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+    }
+
+    .poll-question {
+        font-size: 1.4em;
+        color: #333;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+
+    .poll-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        color: #666;
+        font-size: 0.9em;
+    }
+
+    .poll-date {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .poll-likes {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .options-preview {
+        margin: 15px 0;
+        padding: 15px;
+        background: white;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+    }
+
+    .option-item {
+        padding: 5px 0;
+        color: #555;
+    }
+
+    .poll-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .like-btn {
+        background: rgb(87, 151, 203);
+        padding: 8px 15px;
+        font-size: 14px;
+    }
+
+    .vote-btn {
+        background: rgb(87, 151, 203);
+        padding: 8px 15px;
+        font-size: 14px;
+    }
+
+    .results-btn {
+        background:  rgb(87, 151, 203);
+        padding: 8px 15px;
+        font-size: 14px;
+    }
+
+    .delete-btn {
+        background: rgb(87, 151, 203);
+        padding: 8px 15px;
+        font-size: 14px;
+    }
+
+    .no-polls {
+        text-align: center;
+        padding: 60px 20px;
+        color: #666;
+    }
+
+    .no-polls h3 {
+        font-size: 1.8em;
+        margin-bottom: 15px;
+    }
+
+    .no-polls p {
+        font-size: 1.1em;
+        margin-bottom: 25px;
+    }
+
+    form {
+        display: inline;
+    }
+</style>
+
+<div class="polls-header">
+    <h2>Active Polls</h2>
+    <a href="/addpoll" class="btn">+ Create New Poll</a>
+</div>
+
+{% if polls %}
+    {% for poll in polls %}
+    <div class="poll-card">
+        <div class="poll-question">{{ poll.question }}</div>
+        
+        <div class="poll-meta">
+            <span class="poll-date">
+                {{ poll.date_created.strftime('%B %d, %Y') }}
+            </span>
+            <span class="poll-likes">
+                {{ poll.likes }} likes
+            </span>
+        </div>
+
+        <div class="options-preview">
+            <strong>Options:</strong>
+            {% for option in poll.options %}
+                <div class="option-item">• {{ option.option_text }}</div>
+            {% endfor %}
+        </div>
+
+        <div class="poll-actions">
+            <a href="/likes/{{ poll.id }}" class="btn like-btn">Like</a>
+            <a href="/results/{{ poll.id }}" class="btn vote-btn">Vote</a>
+            <a href="/results/{{ poll.id }}" class="btn results-btn">View Results</a>
+            <a href="/delete/{{ poll.id }}" class="btn delete-btn" onclick="return confirm('Are you sure you want to delete this poll?')">Delete</a>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="no-polls">
+        <h3>No Polls Yet!</h3>
+        <p>Be the first to create a poll and get opinions from others.</p>
+        <a href="/addpoll" class="btn">Create Your First Poll</a>
+    </div>
+{% endif %}
+
+{% endblock %}

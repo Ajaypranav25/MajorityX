@@ -1,0 +1,215 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ poll.question }} - Poll Results{% endblock %}
+
+{% block content %}
+<style>
+    .results-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .results-header h2 {
+        color: #333;
+        font-size: 2em;
+        margin-bottom: 15px;
+        line-height: 1.4;
+    }
+
+    .poll-info {
+        display: flex;
+        justify-content: center;
+        gap: 30px;
+        margin-bottom: 30px;
+        color: #666;
+    }
+
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .voting-section {
+        background: #f8f9fa;
+        padding: 30px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+    }
+
+    .voting-section h3 {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 1.5em;
+    }
+
+    .vote-option {
+        background: white;
+        padding: 15px 20px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        border: 2px solid #e0e0e0;
+        cursor: pointer;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+    }
+
+    .vote-option:hover {
+        border-color: #667eea;
+        transform: translateX(5px);
+    }
+
+    .vote-option input[type="radio"] {
+        margin-right: 12px;
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+    }
+
+    .vote-option label {
+        cursor: pointer;
+        flex: 1;
+        font-size: 1.1em;
+        margin: 0;
+    }
+
+    .results-section {
+        margin-top: 40px;
+    }
+
+    .results-section h3 {
+        color: #333;
+        margin-bottom: 25px;
+        font-size: 1.5em;
+    }
+
+    .result-item {
+        margin-bottom: 25px;
+    }
+
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .option-name {
+        font-weight: 600;
+        color: #333;
+        font-size: 1.1em;
+    }
+
+    .vote-count {
+        color: #666;
+    }
+
+    .progress-bar-container {
+        background: #e0e0e0;
+        height: 30px;
+        border-radius: 15px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(135deg, #2a8fae 0%, #163ad8 100%);
+        border-radius: 15px;
+        transition: width 0.6s ease;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding-right: 12px;
+        color: white;
+        font-weight: 600;
+        min-width: 40px;
+    }
+
+    .total-votes {
+        text-align: center;
+        margin-top: 30px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        font-size: 1.2em;
+        color: #333;
+    }
+
+    .back-btn {
+        margin-top: 30px;
+        text-align: center;
+    }
+
+    .submit-vote-btn {
+        width: 100%;
+        padding: 15px;
+        font-size: 18px;
+        margin-top: 20px;
+    }
+</style>
+
+<div class="results-header">
+    <h2>{{ poll.question }}</h2>
+    
+    <div class="poll-info">
+        <div class="info-item">
+            <span></span>
+            <span>{{ poll.date_created.strftime('%B %d, %Y') }}</span>
+        </div>
+        <div class="info-item">
+            <span></span>
+            <span>{{ poll.likes }} likes</span>
+        </div>
+        <div class="info-item">
+            <span></span>
+            <span>{{ total_votes }} votes</span>
+        </div>
+    </div>
+</div>
+
+<div class="voting-section">
+    <h3>Cast Your Vote</h3>
+    <form method="POST" action="/vote/{{ poll.id }}">
+        {% for option in poll.options %}
+        <div class="vote-option">
+            <input type="radio" id="option{{ option.id }}" name="option" value="{{ option.id }}" required>
+            <label for="option{{ option.id }}">{{ option.option_text }}</label>
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn submit-vote-btn">Submit Vote</button>
+    </form>
+</div>
+
+<div class="results-section">
+    <h3>Current Results</h3>
+    
+    {% for option in poll.options %}
+    <div class="result-item">
+        <div class="result-header">
+            <span class="option-name">{{ option.option_text }}</span>
+            <span class="vote-count">{{ option.votes }} votes</span>
+        </div>
+        <div class="progress-bar-container">
+            {% if total_votes > 0 %}
+                {% set percentage = (option.votes / total_votes * 100)|round|int %}
+            {% else %}
+                {% set percentage = 0 %}
+            {% endif %}
+            <div class="progress-bar" style="width: {{ percentage }}%">
+                {{ percentage }}%
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <div class="total-votes">
+        <strong>Total Votes:</strong> {{ total_votes }}
+    </div>
+</div>
+
+<div class="back-btn">
+    <a href="/" class="btn">← Back to All Polls</a>
+</div>
+
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Poll - Poll App{% endblock %}
+
+{% block content %}
+<style>
+    .form-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .form-header h2 {
+        color: #333;
+        font-size: 2.2em;
+        margin-bottom: 10px;
+    }
+
+    .form-header p {
+        color: #666;
+        font-size: 1.1em;
+    }
+
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    label {
+        display: block;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 8px;
+        font-size: 1.1em;
+    }
+
+    input[type="text"],
+    textarea {
+        width: 100%;
+        padding: 12px 15px;
+        border: 2px solid #e0e0e0;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: all 0.3s;
+        font-family: inherit;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .options-container {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .option-input-wrapper {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+        align-items: center;
+    }
+
+    .option-input-wrapper input {
+        flex: 1;
+    }
+
+    .remove-option {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 10px 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s;
+    }
+
+    .remove-option:hover {
+        background: #c82333;
+    }
+
+    .add-option-btn {
+        background: #28a745;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.3s;
+        width: 100%;
+    }
+
+    .add-option-btn:hover {
+        background: #218838;
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .form-actions button,
+    .form-actions a {
+        flex: 1;
+        text-align: center;
+    }
+
+    .submit-btn {
+        background: linear-gradient(135deg, #2a8fae 0%, #163ad8 100%);
+        font-size: 18px;
+        padding: 15px;
+    }
+
+    .cancel-btn {
+        background: #6c757d;
+        font-size: 18px;
+        padding: 15px;
+    }
+</style>
+
+<div class="form-header">
+    <h2>Create a New Poll</h2>
+    <p>Ask a question and provide options for people to vote on</p>
+</div>
+
+<form method="POST" action="/addpoll">
+    <div class="form-group">
+        <label for="question">Poll Question *</label>
+        <input type="text" id="question" name="question" placeholder="e.g., What's your favorite programming language?" required>
+    </div>
+
+    <div class="form-group">
+        <label>Poll Options *</label>
+        <div class="options-container">
+            <div id="options-list">
+                <div class="option-input-wrapper">
+                    <input type="text" name="options" placeholder="Option 1" required>
+                </div>
+                <div class="option-input-wrapper">
+                    <input type="text" name="options" placeholder="Option 2" required>
+                </div>
+            </div>
+            <button type="button" class="add-option-btn" onclick="addOption()">+ Add Another Option</button>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn submit-btn">Create Poll</button>
+        <a href="/" class="btn cancel-btn">Cancel</a>
+    </div>
+</form>
+
+<script>
+    let optionCount = 2;
+
+    function addOption() {
+        optionCount++;
+        const optionsList = document.getElementById('options-list');
+        const wrapper = document.createElement('div');
+        wrapper.className = 'option-input-wrapper';
+        wrapper.innerHTML = `
+            <input type="text" name="options" placeholder="Option ${optionCount}">
+            <button type="button" class="remove-option" onclick="removeOption(this)">Remove</button>
+        `;
+        optionsList.appendChild(wrapper);
+    }
+
+    function removeOption(button) {
+        const wrapper = button.parentElement;
+        wrapper.remove();
+    }
+</script>
+
+{% endblock %}
