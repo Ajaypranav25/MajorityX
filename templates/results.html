@@ -7,13 +7,16 @@
     .results-header {
         text-align: center;
         margin-bottom: 40px;
+        padding-bottom: 30px;
+        border-bottom: 2px solid #e0e0e0;
     }
 
     .results-header h2 {
-        color: #333;
+        color: #1a1a1a;
         font-size: 2em;
-        margin-bottom: 15px;
+        margin-bottom: 20px;
         line-height: 1.4;
+        font-weight: 700;
     }
 
     .poll-info {
@@ -22,32 +25,50 @@
         gap: 30px;
         margin-bottom: 30px;
         color: #666;
+        flex-wrap: wrap;
     }
 
     .info-item {
         display: flex;
         align-items: center;
         gap: 8px;
+        font-weight: 600;
+        padding: 8px 16px;
+        background: #f8f9fa;
+        border-radius: 4px;
     }
 
     .voting-section {
         background: #f8f9fa;
         padding: 30px;
-        border-radius: 12px;
+        border-radius: 4px;
         margin-bottom: 30px;
+        border: 2px solid #e0e0e0;
     }
 
     .voting-section h3 {
-        color: #333;
+        color: #1a1a1a;
         margin-bottom: 20px;
         font-size: 1.5em;
+        font-weight: 700;
+    }
+
+    .already-voted-message {
+        background: #d4edda;
+        color: #155724;
+        padding: 20px;
+        border-radius: 4px;
+        text-align: center;
+        font-size: 1.1em;
+        border: 2px solid #28a745;
+        font-weight: 600;
     }
 
     .vote-option {
         background: white;
         padding: 15px 20px;
         margin-bottom: 12px;
-        border-radius: 8px;
+        border-radius: 4px;
         border: 2px solid #e0e0e0;
         cursor: pointer;
         transition: all 0.3s;
@@ -56,8 +77,13 @@
     }
 
     .vote-option:hover {
-        border-color: #667eea;
-        transform: translateX(5px);
+        border-color: #dc3545;
+        background: #fff5f5;
+    }
+
+    .vote-option.selected {
+        border-color: #28a745;
+        background: #d4edda;
     }
 
     .vote-option input[type="radio"] {
@@ -65,6 +91,7 @@
         width: 20px;
         height: 20px;
         cursor: pointer;
+        accent-color: #dc3545;
     }
 
     .vote-option label {
@@ -72,6 +99,7 @@
         flex: 1;
         font-size: 1.1em;
         margin: 0;
+        font-weight: 500;
     }
 
     .results-section {
@@ -79,61 +107,85 @@
     }
 
     .results-section h3 {
-        color: #333;
+        color: #1a1a1a;
         margin-bottom: 25px;
         font-size: 1.5em;
+        font-weight: 700;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e0e0e0;
     }
 
     .result-item {
         margin-bottom: 25px;
+        padding: 20px;
+        background: #f8f9fa;
+        border-radius: 4px;
+        border: 2px solid #e0e0e0;
     }
 
     .result-header {
         display: flex;
         justify-content: space-between;
-        margin-bottom: 8px;
+        margin-bottom: 12px;
     }
 
     .option-name {
-        font-weight: 600;
-        color: #333;
+        font-weight: 700;
+        color: #1a1a1a;
         font-size: 1.1em;
     }
 
     .vote-count {
         color: #666;
+        font-weight: 600;
+    }
+
+    .user-vote-indicator {
+        color: #dc3545;
+        font-weight: 700;
+        margin-left: 10px;
+        padding: 2px 8px;
+        background: white;
+        border-radius: 4px;
+        font-size: 0.85em;
     }
 
     .progress-bar-container {
         background: #e0e0e0;
-        height: 30px;
-        border-radius: 15px;
+        height: 35px;
+        border-radius: 4px;
         overflow: hidden;
         position: relative;
+        border: 1px solid #ccc;
     }
 
     .progress-bar {
         height: 100%;
-        background: linear-gradient(135deg, #2a8fae 0%, #163ad8 100%);
-        border-radius: 15px;
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        border-radius: 4px;
         transition: width 0.6s ease;
         display: flex;
         align-items: center;
         justify-content: flex-end;
         padding-right: 12px;
         color: white;
-        font-weight: 600;
-        min-width: 40px;
+        font-weight: 700;
+        min-width: 50px;
+    }
+
+    .progress-bar.user-voted {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
     }
 
     .total-votes {
         text-align: center;
         margin-top: 30px;
         padding: 20px;
-        background: #f8f9fa;
-        border-radius: 10px;
+        background: #1a1a1a;
+        color: white;
+        border-radius: 4px;
         font-size: 1.2em;
-        color: #333;
+        font-weight: 700;
     }
 
     .back-btn {
@@ -154,31 +206,39 @@
     
     <div class="poll-info">
         <div class="info-item">
-            <span></span>
+            <span>Created:</span>
             <span>{{ poll.date_created.strftime('%B %d, %Y') }}</span>
         </div>
         <div class="info-item">
-            <span></span>
-            <span>{{ poll.likes }} likes</span>
+            <span>Likes:</span>
+            <span>{{ poll.likes_count }}</span>
         </div>
         <div class="info-item">
-            <span></span>
-            <span>{{ total_votes }} votes</span>
+            <span>Total Votes:</span>
+            <span>{{ total_votes }}</span>
         </div>
     </div>
 </div>
 
 <div class="voting-section">
     <h3>Cast Your Vote</h3>
-    <form method="POST" action="/vote/{{ poll.id }}">
-        {% for option in poll.options %}
-        <div class="vote-option">
-            <input type="radio" id="option{{ option.id }}" name="option" value="{{ option.id }}" required>
-            <label for="option{{ option.id }}">{{ option.option_text }}</label>
+    
+    {% if user_vote %}
+        <div class="already-voted-message">
+            You have already voted on this poll.<br>
+            <small>Your vote has been recorded. View the results below.</small>
         </div>
-        {% endfor %}
-        <button type="submit" class="btn submit-vote-btn">Submit Vote</button>
-    </form>
+    {% else %}
+        <form method="POST" action="/vote/{{ poll.id }}">
+            {% for option in poll.options %}
+            <div class="vote-option">
+                <input type="radio" id="option{{ option.id }}" name="option" value="{{ option.id }}" required>
+                <label for="option{{ option.id }}">{{ option.option_text }}</label>
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn submit-vote-btn">Submit Vote</button>
+        </form>
+    {% endif %}
 </div>
 
 <div class="results-section">
@@ -187,16 +247,21 @@
     {% for option in poll.options %}
     <div class="result-item">
         <div class="result-header">
-            <span class="option-name">{{ option.option_text }}</span>
-            <span class="vote-count">{{ option.votes }} votes</span>
+            <span class="option-name">
+                {{ option.option_text }}
+                {% if user_vote and user_vote.option_id == option.id %}
+                    <span class="user-vote-indicator">YOUR VOTE</span>
+                {% endif %}
+            </span>
+            <span class="vote-count">{{ option.votes_count }} votes</span>
         </div>
         <div class="progress-bar-container">
             {% if total_votes > 0 %}
-                {% set percentage = (option.votes / total_votes * 100)|round|int %}
+                {% set percentage = (option.votes_count / total_votes * 100)|round|int %}
             {% else %}
                 {% set percentage = 0 %}
             {% endif %}
-            <div class="progress-bar" style="width: {{ percentage }}%">
+            <div class="progress-bar {% if user_vote and user_vote.option_id == option.id %}user-voted{% endif %}" style="width: {{ percentage }}%">
                 {{ percentage }}%
             </div>
         </div>
@@ -204,12 +269,12 @@
     {% endfor %}
 
     <div class="total-votes">
-        <strong>Total Votes:</strong> {{ total_votes }}
+        TOTAL VOTES: {{ total_votes }}
     </div>
 </div>
 
 <div class="back-btn">
-    <a href="/" class="btn">← Back to All Polls</a>
+    <a href="/" class="btn">Back to All Polls</a>
 </div>
 
 {% endblock %}

@@ -9,33 +9,36 @@
         justify-content: space-between;
         align-items: center;
         margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e0e0e0;
     }
 
     .polls-header h2 {
-        color: #333;
+        color: #1a1a1a;
         font-size: 2em;
+        font-weight: 700;
     }
 
     .poll-card {
         background: #f8f9fa;
-        border-radius: 12px;
+        border-radius: 4px;
         padding: 25px;
         margin-bottom: 20px;
         transition: all 0.3s;
-        border: 2px solid transparent;
+        border: 2px solid #e0e0e0;
+        border-left: 4px solid #dc3545;
     }
 
     .poll-card:hover {
-        border-color: #667eea;
-        transform: translateY(-3px);
-        box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+        border-color: #dc3545;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
     }
 
     .poll-question {
         font-size: 1.4em;
-        color: #333;
+        color: #1a1a1a;
         margin-bottom: 15px;
-        font-weight: 600;
+        font-weight: 700;
     }
 
     .poll-meta {
@@ -45,26 +48,30 @@
         margin-bottom: 15px;
         color: #666;
         font-size: 0.9em;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e0e0e0;
     }
 
     .poll-date {
         display: flex;
         align-items: center;
         gap: 5px;
+        font-weight: 500;
     }
 
     .poll-likes {
         display: flex;
         align-items: center;
         gap: 5px;
+        font-weight: 500;
     }
 
     .options-preview {
         margin: 15px 0;
         padding: 15px;
         background: white;
-        border-radius: 8px;
-        border-left: 4px solid #667eea;
+        border-radius: 4px;
+        border-left: 4px solid #1a1a1a;
     }
 
     .option-item {
@@ -79,27 +86,58 @@
     }
 
     .like-btn {
-        background: rgb(87, 151, 203);
+        background: #6c757d;
         padding: 8px 15px;
         font-size: 14px;
+    }
+
+    .like-btn.liked {
+        background: #dc3545;
     }
 
     .vote-btn {
-        background: rgb(87, 151, 203);
+        background: #1a1a1a;
         padding: 8px 15px;
         font-size: 14px;
     }
 
+    .vote-btn.voted {
+        background: #6c757d;
+        cursor: not-allowed;
+        opacity: 0.7;
+    }
+
     .results-btn {
-        background:  rgb(87, 151, 203);
+        background: #6c757d;
         padding: 8px 15px;
         font-size: 14px;
     }
 
     .delete-btn {
-        background: rgb(87, 151, 203);
+        background: #dc3545;
         padding: 8px 15px;
         font-size: 14px;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 4px;
+        font-size: 0.75em;
+        font-weight: 700;
+        margin-left: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-voted {
+        background: #1a1a1a;
+        color: white;
+    }
+
+    .status-liked {
+        background: #dc3545;
+        color: white;
     }
 
     .no-polls {
@@ -111,55 +149,72 @@
     .no-polls h3 {
         font-size: 1.8em;
         margin-bottom: 15px;
+        color: #1a1a1a;
+        font-weight: 700;
     }
 
     .no-polls p {
         font-size: 1.1em;
         margin-bottom: 25px;
     }
-
-    form {
-        display: inline;
-    }
 </style>
 
 <div class="polls-header">
     <h2>Active Polls</h2>
-    <a href="/addpoll" class="btn">+ Create New Poll</a>
+    <a href="/addpoll" class="btn">Create New Poll</a>
 </div>
 
 {% if polls %}
     {% for poll in polls %}
     <div class="poll-card">
-        <div class="poll-question">{{ poll.question }}</div>
+        <div class="poll-question">
+            {{ poll.question }}
+            {% if poll.id in user_votes %}
+                <span class="status-badge status-voted">Voted</span>
+            {% endif %}
+            {% if poll.id in user_likes %}
+                <span class="status-badge status-liked">Liked</span>
+            {% endif %}
+        </div>
         
         <div class="poll-meta">
             <span class="poll-date">
-                {{ poll.date_created.strftime('%B %d, %Y') }}
+                Created: {{ poll.date_created.strftime('%B %d, %Y') }}
             </span>
             <span class="poll-likes">
-                {{ poll.likes }} likes
+                Likes: {{ poll.likes_count }}
             </span>
         </div>
 
         <div class="options-preview">
             <strong>Options:</strong>
             {% for option in poll.options %}
-                <div class="option-item">• {{ option.option_text }}</div>
+                <div class="option-item">{{ option.option_text }}</div>
             {% endfor %}
         </div>
 
         <div class="poll-actions">
-            <a href="/likes/{{ poll.id }}" class="btn like-btn">Like</a>
-            <a href="/results/{{ poll.id }}" class="btn vote-btn">Vote</a>
+            <a href="/likes/{{ poll.id }}" class="btn like-btn {% if poll.id in user_likes %}liked{% endif %}">
+                {% if poll.id in user_likes %}Unlike{% else %}Like{% endif %}
+            </a>
+            
+            {% if poll.id in user_votes %}
+                <span class="btn vote-btn voted" title="You have already voted">Already Voted</span>
+            {% else %}
+                <a href="/results/{{ poll.id }}" class="btn vote-btn">Vote Now</a>
+            {% endif %}
+            
             <a href="/results/{{ poll.id }}" class="btn results-btn">View Results</a>
-            <a href="/delete/{{ poll.id }}" class="btn delete-btn" onclick="return confirm('Are you sure you want to delete this poll?')">Delete</a>
+            
+            {% if poll.creator_id == session.user_id %}
+                <a href="/delete/{{ poll.id }}" class="btn delete-btn" onclick="return confirm('Are you sure you want to delete this poll?')">Delete</a>
+            {% endif %}
         </div>
     </div>
     {% endfor %}
 {% else %}
     <div class="no-polls">
-        <h3>No Polls Yet!</h3>
+        <h3>No Polls Yet</h3>
         <p>Be the first to create a poll and get opinions from others.</p>
         <a href="/addpoll" class="btn">Create Your First Poll</a>
     </div>

@@ -13,7 +13,7 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: rgb(23, 145, 194);
+            background: #1a1a1a;
             min-height: 100vh;
             padding: 20px;
         }
@@ -22,25 +22,66 @@
             max-width: 900px;
             margin: 0 auto;
             background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
             overflow: hidden;
         }
 
         header {
-            background: linear-gradient(135deg, #2a8fae 0%, #163ad8 100%);
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
             color: white;
             padding: 30px;
-            text-align: center;
+            border-bottom: 3px solid #dc3545;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
         }
 
         header h1 {
             font-size: 2.5em;
-            margin-bottom: 10px;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: -1px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .username {
+            font-size: 1em;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
         }
 
         nav {
-            margin-top: 20px;
+            text-align: center;
         }
 
         nav a {
@@ -48,15 +89,17 @@
             text-decoration: none;
             padding: 10px 20px;
             margin: 0 5px;
-            background: rgba(255, 255, 255, 0.2);
-            border-radius: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
             transition: all 0.3s;
             display: inline-block;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 500;
         }
 
         nav a:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #dc3545;
         }
 
         main {
@@ -66,23 +109,28 @@
         .btn {
             display: inline-block;
             padding: 12px 25px;
-            background: linear-gradient(135deg, #2a8fae 0%, #163ad8 100%);
+            background: #dc3545;
             color: white;
             text-decoration: none;
-            border-radius: 25px;
+            border-radius: 4px;
             border: none;
             cursor: pointer;
             font-size: 16px;
             transition: all 0.3s;
+            font-weight: 600;
         }
 
         .btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+            background: #c82333;
+            box-shadow: 0 2px 8px rgba(220, 53, 69, 0.3);
         }
 
         .btn-secondary {
             background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
         }
 
         .btn-danger {
@@ -91,27 +139,36 @@
 
         .alert {
             padding: 15px;
-            border-radius: 8px;
+            border-radius: 4px;
             margin-bottom: 20px;
+            border-left: 4px solid;
         }
 
         .alert-success {
             background: #d4edda;
             color: #155724;
-            border: 1px solid #c3e6cb;
+            border-color: #28a745;
         }
 
         .alert-error {
             background: #f8d7da;
             color: #721c24;
-            border: 1px solid #f5c6cb;
+            border-color: #dc3545;
         }
     </style>
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>Poll Master</h1>
+            <div class="header-top">
+                <h1>MajorityX</h1>
+                {% if session.username %}
+                <div class="user-info">
+                    <span class="username">{{ session.username }}</span>
+                    <a href="/logout" class="logout-btn">Logout</a>
+                </div>
+                {% endif %}
+            </div>
             <nav>
                 <a href="/">Home</a>
                 <a href="/addpoll">Create Poll</a>
@@ -119,6 +176,14 @@
         </header>
         
         <main>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
             {% block content %}{% endblock %}
         </main>
     </div>
